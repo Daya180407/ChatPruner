@@ -366,7 +366,7 @@ ChatPruner/
 ├── SECURITY.md                  # How to report a vulnerability
 ├── LICENSE                      # MIT
 ├── .gitignore                   # Ignores .chatpruner/ and Python caches
-├── qrcode.png.jpg               # UPI payment QR for the Support section
+├── qrcode.png               # UPI payment QR for the Support section
 └── README.md                    # You are here
 ```
 
@@ -430,14 +430,14 @@ If ChatPruner saves you tokens, star the repo or buy me a coffee.
   <img src="https://img.shields.io/badge/Star_this_repo-6366f1?style=for-the-badge&logo=github&labelColor=0f172a" alt="Star this repo"/>
 </a>
 &nbsp;&nbsp;
-<a href="qrcode.png.jpg">
+<a href="qrcode.png">
   <img src="https://img.shields.io/badge/Buy_me_a_coffee-5F7FFF?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Buy me a coffee"/>
 </a>
 
 <br/><br/>
 
-<a href="qrcode.png.jpg">
-  <img src="qrcode.png.jpg" alt="UPI QR code for Dayasagar Kumar" width="220"/>
+<a href="qrcode.png">
+  <img src="qrcode.png" alt="UPI QR code for Dayasagar Kumar" width="220"/>
 </a>
 
 <br/>
