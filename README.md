@@ -357,6 +357,15 @@ ChatPruner/
 │   ├── triggers.md              # Trigger phrases, bypass phrases, near misses
 │   ├── examples.md              # 3 before/after transcripts
 │   └── anti-patterns.md         # What to avoid when writing a SKILL.md
+├── tests/
+│   └── test_ledger.py           # Unit tests for scripts/ledger.py
+├── .github/workflows/
+│   └── ci.yml                   # CI: installer check, SKILL.md lint, tests
+├── BENCHMARKS.md                # How to measure your own session
+├── CONTRIBUTING.md              # How to send a change
+├── SECURITY.md                  # How to report a vulnerability
+├── LICENSE                      # MIT
+├── .gitignore                   # Ignores .chatpruner/ and Python caches
 └── README.md                    # You are here
 ```
 
@@ -378,6 +387,14 @@ The linter checks:
 
 It exits `0` on success and `1` on errors.
 
+Run the tests for the ledger helper:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+CI runs `bash -n install.sh`, the linter, and the tests on Python 3.9 and 3.12.
+
 ---
 
 ## Notes
@@ -386,14 +403,16 @@ It exits `0` on success and `1` on errors.
 - **No API keys, no telemetry.** The ledger is a local JSON file you can read or delete.
 - **Behavior depends on your agent.** A skill is an instruction file, not code that runs. If your agent ignores it, try the bypass phrases to compare with and without pruning, and open an issue with the transcript.
 - **Handoff text is an example.** Values in `references/examples.md` and in the handoff above come from a sample JWT bug session.
+- **No public benchmark yet.** ChatPruner makes no measured claim about savings. See [`BENCHMARKS.md`](BENCHMARKS.md) for how to measure your own session.
+- **Security.** Report a vulnerability as described in [`SECURITY.md`](SECURITY.md).
 
 ---
 
 ## Contributing
 
-Issues and pull requests are welcome.
+Issues and pull requests are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first.
 
-1. Run `python3 scripts/lint_skill.py SKILL.md` before you open a PR.
+1. Run `bash -n install.sh`, `python3 scripts/lint_skill.py SKILL.md`, and `python3 -m unittest discover -s tests -v` before you open a PR.
 2. If you change a rule, update `README.md` and `references/` to match.
 3. If you add a trigger or bypass phrase, add it to `references/triggers.md`.
 4. Say what you tested: agent name, turn count, and the before/after behavior.
@@ -422,6 +441,6 @@ If ChatPruner saves you tokens, star the repo or buy me a coffee.
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:8b5cf6,50:6366f1,100:0ea5e9&height=120&section=footer&animation=fadeIn" width="100%"/>
 
-<sub>No license file yet. Open an issue to ask about reuse.</sub>
+<sub>MIT License. See <a href="./LICENSE">LICENSE</a> for details.</sub>
 
 </div>
