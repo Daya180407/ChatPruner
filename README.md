@@ -443,10 +443,6 @@ If ChatPruner saves you tokens, star the repo or buy me a coffee.
   <img src="qrcode.png" alt="UPI QR code for Dayasagar Kumar" width="220"/>
 </a>
 
-<br/>
-
-<sub>Scan with any UPI app, or pay to UPI ID <code>9931581833@sbi</code>.</sub>
-
 </div>
 
 ---
