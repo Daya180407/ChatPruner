@@ -360,6 +360,7 @@ ChatPruner/
 ├── tests/
 │   ├── test_ledger.py           # Unit tests for scripts/ledger.py
 │   ├── test_lint_skill.py       # Unit tests for scripts/lint_skill.py
+│   ├── test_skill.py            # Structural checks for SKILL.md
 │   └── test_install.py          # Smoke tests for install.sh
 ├── .github/
 │   ├── workflows/ci.yml         # CI: installer check, SKILL.md lint, tests

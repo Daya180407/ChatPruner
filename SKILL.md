@@ -1,6 +1,6 @@
 ---
 name: chatpruner
-description: Prunes irrelevant chat history before answering in long coding sessions to cut context bloat and token waste. Activate on every coding request after the 5th turn of a session, and whenever the user mentions context bloat, token waste, clear history, start fresh, long chat, or asks to stop re-reading old turns. Makes the agent classify each new prompt, read only relevant messages, keep a silent ledger of decisions, files, and constraints, and emit a handoff summary at a feature boundary so the user can safely clear history.
+description: Prunes irrelevant chat history before answering in long coding sessions to cut context bloat and token waste. Activate on every coding request after the 5th turn of a session, and whenever the user mentions context bloat, token waste, clear history, start fresh, long chat, or asks to stop re-reading old turns.
 ---
 
 # ChatPruner
@@ -119,6 +119,7 @@ Disable pruning for the current turn when the user message contains any bypass p
 - "use full context"
 - "compare all attempts"
 - any phrase in the bypass table in `references/triggers.md`
+- If unsure whether a phrase is a bypass, read only the bypass table in `references/triggers.md`.
 
 Also disable pruning when the request is to compare, rank, audit, or list earlier attempts or answers, to summarize the whole conversation, or to quote a specific earlier turn.
 
@@ -154,7 +155,9 @@ When `persist_ledger = true`:
 
 - Add `.chatpruner/` to `.gitignore`.
 - If `scripts/ledger.py` is not present, keep the ledger in working memory only. Do not download it.
-- If `warmup_turns` is set, use it in place of 5 in Warmup. If `ledger_max_bullets` is set, use it in place of 5 in Rule 3.
+- If `warmup_turns` is set, use it in place of 5 in Warmup.
+- If `warmup_turns` is set, also use it in place of 5 in Activation Order Step 2.
+- If `ledger_max_bullets` is set, use it in place of 5 in Rule 3.
 - Mentions of paths in `always_keep` survive a NEW TASK even when the prompt does not name them.
 
 ## References
