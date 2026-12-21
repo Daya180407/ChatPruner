@@ -93,7 +93,7 @@ Then it skips the rest and answers from the ledger.
 
 ## How It Works
 
-ChatPruner is not a proxy, a wrapper, or a compression service. It is an **Agent Skill**: one `SKILL.md` file, plus an optional helper script and three reference files.
+ChatPruner is not a proxy, a wrapper, or a compression service. It is an **Agent Skill**: one `SKILL.md` file, three reference files, and optional Python helper scripts.
 
 The agent reads `SKILL.md` and changes one habit: it checks relevance before it reads old turns.
 
@@ -155,7 +155,7 @@ flowchart LR
 | Guard | When | Behavior |
 |---|---|---|
 | Warmup | Turns 1–5 of a session | No pruning. Turns 1–4 read the full history. Turn 5 reads the full history and writes the ledger (Rule 3). Pruning starts on turn 6. |
-| Safety Override | Any bypass phrase in the message | Pruning is off for that turn. The agent reads the full history and answers normally. |
+| Safety Override | Any bypass phrase in the message | Pruning is off and the agent reads the full history. Most phrases apply to that turn only; sticky phrases such as `don't prune` or `disable chatpruner` stay off until `resume pruning` or a new session. |
 | Non-coding prompt | No file, command, code, or test involved | The agent answers normally and writes no ledger. |
 
 Bypass phrases include:
@@ -170,7 +170,7 @@ The agent also turns pruning off when you ask it to compare, rank, audit, or lis
 
 ## Installation
 
-Requirements: `bash`, and `curl` or `wget` for the one-liner. Python 3.9+ is needed only for the optional `scripts/ledger.py`.
+Requirements: `bash`, and `curl` or `wget` for the one-liner. Python 3.9+ is needed only for the optional helper scripts and tests.
 
 ### Option 1 — One-liner (recommended)
 
@@ -286,7 +286,7 @@ Type any bypass phrase in your message:
 use full context and compare all attempts
 ```
 
-The agent then reads the whole chat for that turn, and pruning returns on the next turn. A bypass phrase beats a trigger phrase in the same message.
+The agent then reads the whole chat for that turn, and pruning returns on the next turn. Sticky phrases such as `don't prune` stay off until you say `resume pruning` or start a new session (see [`references/triggers.md`](references/triggers.md)). A bypass phrase beats a trigger phrase in the same message.
 
 ---
 
@@ -385,7 +385,7 @@ The linter checks:
 - no emoji, no `TODO`/`TBD`/`FIXME` placeholders, no duplicate or empty sections
 - every `references/...` and `scripts/...` path mentioned in `SKILL.md` exists
 
-It exits `0` on success and `1` on errors.
+It exits `0` on success, `1` on lint errors, and `2` when a file is missing or the arguments are wrong.
 
 Run the tests for the ledger helper:
 

@@ -20,8 +20,8 @@ Pruning changes how much chat history the agent reads before it answers. The mai
 
 1. Pick one task that takes at least 20 turns. Use a real session or a scripted prompt list.
 2. Run it twice: once with ChatPruner installed and once without. Use the same agent, model, starting commit, and prompt list.
-3. Record the usage numbers the agent or provider reports after each turn: input, cached input, and output tokens. If no usage number is shown, count tokens with the tokenizer for your model.
-4. Sum the input tokens for each run. Compute the change as `(baseline - chatpruner) / baseline`.
+3. Record the usage numbers the agent or provider reports after each turn: uncached input, cached input, and output tokens. Keep cached input separate; providers bill it at a lower rate. If no usage number is shown, count tokens with the tokenizer for your model.
+4. Sum the input tokens for each run. Compute the change as `(baseline - chatpruner) / baseline` for total input, and for uncached input alone. Compute cost from the provider's prices for each token type.
 5. Check the result, not only the tokens. If the pruned run drops a constraint, repeats work, or breaks a test, record that in the report.
 
 ### Rules for a valid number
@@ -47,6 +47,6 @@ Add the prompt list, the commit hash, and the raw usage output below the table. 
 ## Known limits
 
 - Turns 1-5 are warmup. The skill does not prune them, so short sessions show no change.
-- A bypass phrase turns pruning off for that turn by design.
+- Bypass phrases turn pruning off by design. Most apply to one turn only; sticky phrases such as "don't prune" or "disable chatpruner" stay off until the user says "resume pruning" or starts a new session. See `references/triggers.md`.
 - The skill changes what the agent reads. It does not edit the context window, delete messages, or compress old turns.
 - Results depend on how closely your agent follows the instructions in `SKILL.md`.
