@@ -358,15 +358,18 @@ ChatPruner/
 │   ├── examples.md              # 3 before/after transcripts
 │   └── anti-patterns.md         # What to avoid when writing a SKILL.md
 ├── tests/
-│   └── test_ledger.py           # Unit tests for scripts/ledger.py
-├── .github/workflows/
-│   └── ci.yml                   # CI: installer check, SKILL.md lint, tests
+│   ├── test_ledger.py           # Unit tests for scripts/ledger.py
+│   ├── test_lint_skill.py       # Unit tests for scripts/lint_skill.py
+│   └── test_install.py          # Smoke tests for install.sh
+├── .github/
+│   ├── workflows/ci.yml         # CI: installer check, SKILL.md lint, tests
+│   └── dependabot.yml           # Weekly update checks for GitHub Actions
 ├── BENCHMARKS.md                # How to measure your own session
 ├── CONTRIBUTING.md              # How to send a change
 ├── SECURITY.md                  # How to report a vulnerability
 ├── LICENSE                      # MIT
 ├── .gitignore                   # Ignores .chatpruner/ and Python caches
-├── qrcode.png               # UPI payment QR for the Support section
+├── qrcode.png                   # UPI payment QR for the Support section
 └── README.md                    # You are here
 ```
 
@@ -388,7 +391,7 @@ The linter checks:
 
 It exits `0` on success, `1` on lint errors, and `2` when a file is missing or the arguments are wrong.
 
-Run the tests for the ledger helper:
+Run the test suite (ledger, linter, installer):
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -405,7 +408,7 @@ CI runs `bash -n install.sh`, the linter, and the tests on Python 3.9 and 3.12.
 - **Behavior depends on your agent.** A skill is an instruction file, not code that runs. If your agent ignores it, try the bypass phrases to compare with and without pruning, and open an issue with the transcript.
 - **Handoff text is an example.** Values in `references/examples.md` and in the handoff above come from a sample JWT bug session.
 - **No public benchmark yet.** ChatPruner makes no measured claim about savings. See [`BENCHMARKS.md`](BENCHMARKS.md) for how to measure your own session.
-- **Security.** Report a vulnerability as described in [`SECURITY.md`](SECURITY.md).
+- **Security.** Report a vulnerability privately through the [Security tab](https://github.com/Daya180407/ChatPruner/security/advisories/new) or as described in [`SECURITY.md`](SECURITY.md).
 
 ---
 
