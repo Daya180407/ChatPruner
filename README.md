@@ -414,7 +414,7 @@ CI runs `bash -n install.sh`, the linter, and the tests on Python 3.9 and 3.12.
 
 ## Contributing
 
-Issues and pull requests are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first.
+Issues and pull requests are welcome. Open an issue on the [issues page](https://github.com/Daya180407/ChatPruner/issues), and read [`CONTRIBUTING.md`](CONTRIBUTING.md) first.
 
 1. Run `bash -n install.sh`, `python3 scripts/lint_skill.py SKILL.md`, and `python3 -m unittest discover -s tests -v` before you open a PR.
 2. If you change a rule, update `README.md` and `references/` to match.
