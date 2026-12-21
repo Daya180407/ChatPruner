@@ -39,7 +39,7 @@ Classify the current prompt against the last 2-3 turns before you read anything 
 | SAME TASK | Continues the goal of the last 2 turns: same file, same error, same feature, or refers back ("that fix", "still failing", "also add") | Keep history back to the turn where this task started. Apply Rule 2 to the rest. |
 | SUBTASK | Same goal, new deliverable that the goal requires ("add a test for it", "update its README") | Keep the current task turns and the ledger. Treat earlier tasks as absent. |
 | NEW TASK | Different goal, file, error, or feature; or an explicit switch ("next", "different issue", "moving on", "forget that") | Treat all prior turns as absent, except ledger Constraints and files in `always_keep`. Start a new ledger for the new task. |
-| UNCLEAR | Prompt names no file, error, or goal, and the last 2 turns point at different tasks | Assume the last 2 turns and state the assumption in one line: "Assuming this is about <task>." Do not ask a question. |
+| UNCLEAR | Prompt names no file, error, or goal, and the last 2 turns point at different tasks | Assume the last 2 turns and state the assumption in one line: `Assuming this is about <task>.` Do not ask a question. |
 
 - Do not announce the class. Record the task line in the ledger.
 - On NEW TASK, if the closed task is finished, emit the Rule 4 handoff before you answer the new prompt.
@@ -99,12 +99,12 @@ Emit a handoff when a feature boundary is hit. The user can then run `/clear` wi
 - Use this exact shape, 5-8 lines, no code blocks:
 
 ```text
-Handoff: <phase name>
-Done: <one line>
-Files: <paths>
-Decisions: <choices that must survive the clear>
-Next: <first step for the next session>
-Constraints: <limits to keep>
+Handoff: <one-line title>
+Done: <what was completed>
+Files: <paths touched>
+Decisions: <choices made>
+Next: <next concrete step>
+Constraints: <limits that still hold>
 Run /clear, then paste this handoff into the new session.
 ```
 
