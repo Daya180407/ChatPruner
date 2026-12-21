@@ -400,6 +400,24 @@ Issues and pull requests are welcome.
 
 ---
 
+## Support
+
+If ChatPruner saves you tokens, star the repo or buy me a coffee.
+
+<div align="center">
+
+<a href="https://github.com/Daya180407/ChatPruner/stargazers">
+  <img src="https://img.shields.io/badge/Star_this_repo-6366f1?style=for-the-badge&logo=github&labelColor=0f172a" alt="Star this repo"/>
+</a>
+&nbsp;&nbsp;
+<a href="https://www.buymeacoffee.com/USERNAME" target="_blank">
+  <img src="https://img.shields.io/badge/Buy_me_a_coffee-5F7FFF?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Buy me a coffee"/>
+</a>
+
+</div>
+
+---
+
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:8b5cf6,50:6366f1,100:0ea5e9&height=120&section=footer&animation=fadeIn" width="100%"/>
