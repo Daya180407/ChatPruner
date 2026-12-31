@@ -62,9 +62,13 @@ if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fi
 
+mkdir -p "$(dirname "$DEST")"
+STAGE="$(mktemp -d "$(dirname "$DEST")/.chatpruner-stage.XXXXXX")"
+trap 'rm -rf "$STAGE"' EXIT
+
 fetch() {
   rel="$1"
-  target="$DEST/$rel"
+  target="$STAGE/$rel"
   mkdir -p "$(dirname "$target")"
   if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/$rel" ]; then
     cp "$SCRIPT_DIR/$rel" "$target"
@@ -72,9 +76,9 @@ fetch() {
   fi
   url="$RAW_BASE/$rel"
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL "$url" -o "$target"
+    curl --connect-timeout 15 --max-time 120 -fsSL "$url" -o "$target"
   elif command -v wget >/dev/null 2>&1; then
-    wget -qO "$target" "$url"
+    wget --timeout=30 --tries=2 -qO "$target" "$url"
   else
     echo "error: curl or wget is required to download $rel" >&2
     return 1
@@ -85,8 +89,11 @@ fetch "SKILL.md" || { echo "error: could not install SKILL.md" >&2; exit 1; }
 
 for rel in $FILES; do
   [ "$rel" = "SKILL.md" ] && continue
-  fetch "$rel" || echo "warning: optional file $rel was not installed" >&2
+  fetch "$rel" || { echo "error: required file $rel was not installed; existing installation unchanged" >&2; exit 1; }
 done
+
+mkdir -p "$DEST"
+cp -R "$STAGE/." "$DEST/"
 
 cat <<EOF
 ChatPruner installed for $TOOL
