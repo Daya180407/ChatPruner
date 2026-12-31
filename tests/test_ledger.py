@@ -70,11 +70,24 @@ class LedgerApiTests(unittest.TestCase):
         with self.assertRaises(ledger.LedgerError):
             ledger.load(self.path)
 
-    def test_clear_removes_file_and_empty_dir(self):
+    def test_clear_removes_file_but_retains_stable_lock(self):
         ledger.update("phase", "auth-fix", self.path)
         self.assertTrue(ledger.clear(self.path))
         self.assertFalse(self.path.exists())
-        self.assertFalse(self.path.parent.exists())
+        self.assertTrue(self.path.with_name(self.path.name + ".lock").is_file())
+
+    def test_invalid_utf8_is_ledger_error(self):
+        self.path.parent.mkdir(parents=True)
+        self.path.write_bytes(b"\xff")
+        with self.assertRaises(ledger.LedgerError):
+            ledger.load(self.path)
+
+    def test_failed_serialization_keeps_original_and_no_tmp_files(self):
+        ledger.save({"phase": "old"}, self.path)
+        with self.assertRaises(ledger.LedgerError):
+            ledger.save({"bad": object()}, self.path)
+        self.assertEqual(ledger.load(self.path), {"phase": "old"})
+        self.assertEqual(list(self.path.parent.glob("*.tmp")), [])
 
     def test_clear_missing_file_returns_false(self):
         self.assertFalse(ledger.clear(self.path))
@@ -126,6 +139,8 @@ class LedgerCliTests(unittest.TestCase):
 
     def test_unknown_command_and_bad_args(self):
         self.assertEqual(self.run_cli("nope").returncode, 2)
+        self.assertEqual(self.run_cli("show", "extra").returncode, 2)
+        self.assertEqual(self.run_cli("clear", "extra").returncode, 2)
         self.assertEqual(self.run_cli("set", "only-key").returncode, 2)
         self.assertEqual(self.run_cli("--help").returncode, 0)
 

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chatpruner"
+version = "2.0.0a1"
+description = "Offline context selection for text chat requests and optional agent skill"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.optional-dependencies]
+tokenizer = ["tiktoken>=0.7,<1"]
+
+[project.scripts]
+chatpruner = "chatpruner.__main__:main"
+
+[tool.setuptools]
+packages = ["chatpruner"]

@@ -133,10 +133,7 @@ def _clear(path=None) -> bool:
         return False
     except OSError as exc:
         raise LedgerError(f"cannot delete {target}: {exc}") from exc
-    try:
-        target.parent.rmdir()
-    except OSError:
-        pass
+    # Retain the lock inode; deleting it could split concurrent writers.
     return True
 
 

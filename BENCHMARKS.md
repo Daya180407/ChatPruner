@@ -8,7 +8,7 @@ Earlier README drafts showed example numbers (for example "72% savings"). Those 
 
 ## What to measure
 
-Pruning changes how much chat history the agent reads before it answers. The main measure is input tokens per prompt over a long session. Also record:
+Skill Mode guides selective retrieval. Engine Mode transforms an outgoing request before it is sent, and reports estimated budget units. Neither mode has a public provider-level benchmark yet. The main measure is input tokens per prompt over a long session. Also record:
 
 - output tokens per prompt
 - total session cost, from your provider's usage page
@@ -48,5 +48,5 @@ Add the prompt list, the commit hash, and the raw usage output below the table. 
 
 - Turns 1-5 are warmup. The skill does not prune them, so short sessions show no change.
 - Bypass phrases turn pruning off by design. Most apply to one turn only; sticky phrases such as "don't prune" or "disable chatpruner" stay off until the user says "resume pruning" or starts a new session. See `references/triggers.md`.
-- The skill changes what the agent reads. It does not edit the context window, delete messages, or compress old turns.
+- Skill Mode changes what the agent reads; it cannot edit context already supplied to the model. Engine Mode selects messages in the outgoing text request, without deleting the original transcript. Its counter estimates are not provider token usage.
 - Results depend on how closely your agent follows the instructions in `SKILL.md`.

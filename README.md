@@ -23,7 +23,7 @@
 
 <br/><br/>
 
-> ### Every prompt re-sends the whole chat.
+> ### Long conversations can repeatedly include old context.
 > ### ChatPruner teaches your coding agent to read only the turns that matter.
 >
 > A small Agent Skill. No proxy, no API key, no external service.
@@ -41,16 +41,37 @@
 
 ---
 
+## Engine Mode (2.0 alpha)
+
+ChatPruner now has two independent modes. **Skill Mode** remains the original
+instruction-only agent skill. **Engine Mode** is an opt-in local Python library
+and CLI that actually selects a smaller outgoing Chat Completions-compatible
+text request before transmission.
+
+```bash
+python -m chatpruner optimize --context-window 16000 --output-reserve 2000 --recent-turns 2 --stats < request.json > optimized.json
+```
+
+The engine preserves system/developer instructions and user messages by default,
+keeps tool transactions intact, supports explicit pins, and fails if mandatory
+context cannot fit. It never modifies your original transcript. The budget uses
+an estimate unless you provide a model-aware counter; estimated reductions are
+not measured provider savings. No API key is required by the optimizer.
+
+See [Engine architecture, installation and integration](docs/ENGINE.md) for the
+Python API, CLI, optional SQLite checkpoints, limitations and examples. This
+does not automatically change context in Claude Code, Cursor, Copilot or Windsurf.
+
 ## The Problem
 
-In a long coding session, each new prompt re-sends the history:
+In a long coding session, clients may resend much of the history:
 
 - old code blocks and stack traces that no longer match the code
 - abandoned attempts and superseded decisions
 - greetings, thanks, and "ok"
 - tool output that the current task does not use
 
-By turn 40, the same early tokens are paid for again and again. The model also has more text to ignore, so it can repeat an old theory or ask about a decision you already made.
+Repeated context may increase input token usage and cost (depending on provider caching and context management). The model also has more text to ignore, so it can repeat an old theory or ask about a decision you already made.
 
 <table>
 <tr>
@@ -93,7 +114,7 @@ Then it skips the rest and answers from the ledger.
 
 ## How It Works
 
-ChatPruner is not a proxy, a wrapper, or a compression service. It is an **Agent Skill**: one `SKILL.md` file, three reference files, and optional Python helper scripts.
+Skill Mode is not a proxy, a wrapper, or a compression service. It is an **Agent Skill**: one `SKILL.md` file, three reference files, and optional Python helper scripts.
 
 The agent reads `SKILL.md` and changes one habit: it checks relevance before it reads old turns.
 
@@ -338,7 +359,7 @@ python scripts/ledger.py show
 }
 ```
 
-The script does not read `.chatpruner.toml` itself. The skill decides when to call it, based on `persist_ledger`. Writes are atomic, and a missing ledger file reads as `{}`.
+The script does not read `.chatpruner.toml` itself. The skill decides when to call it, based on `persist_ledger`. Writes are atomic and locked, and a missing ledger file reads as `{}`. Clearing the ledger retains its lock file to avoid a concurrency race.
 
 The module also exposes `load()`, `save()`, `update(key, value)`, and `clear()` for use in your own scripts.
 
@@ -404,7 +425,7 @@ CI runs `bash -n install.sh`, the linter, and the tests on Python 3.9 and 3.12.
 
 ## Notes
 
-- **No network calls at run time.** The skill and both scripts work offline. Only `install.sh` downloads files from GitHub, and only when you run it.
+- **No network calls at run time.** The skill, engine and helper scripts work offline. Only `install.sh` downloads files from GitHub, and only when you run it.
 - **No API keys, no telemetry.** The ledger is a local JSON file you can read or delete.
 - **Behavior depends on your agent.** A skill is an instruction file, not code that runs. If your agent ignores it, try the bypass phrases to compare with and without pruning, and open an issue with the transcript.
 - **Handoff text is an example.** Values in `references/examples.md` and in the handoff above come from a sample JWT bug session.
