@@ -1,6 +1,6 @@
 ---
 name: chatpruner
-description: Prunes irrelevant chat history before answering in long coding sessions to cut context bloat and token waste. Activate on every coding request after the 5th turn of a session, and whenever the user mentions context bloat, token waste, clear history, start fresh, long chat, or asks to stop re-reading old turns.
+description: Guides selective context retrieval and handoffs in long coding sessions; does not remove messages already supplied to the model. Activate on every coding request after the 5th turn of a session, and whenever the user mentions context bloat, token waste, clear history, start fresh, long chat, or asks to stop re-reading old turns.
 ---
 
 # ChatPruner
@@ -13,7 +13,11 @@ Apply the first matching row on every turn. Stop at the match.
 
 | Step | Condition | Action |
 |---|---|---|
-| 1 | User message contains a bypass phrase | Safety Override. Ignore Rules 1-4 this turn. |
+| 1 | User requests disable, full context, or an implicit bypass | Safety Override; persist disable state for sticky phrases. |
+| 1a | User requests resume pruning | Clear sticky disable state; continue below. |
+| 1b | Sticky disable remains active | Answer with full available context. |
+| 1c | User explicitly requests a fresh session | Offer a handoff from available facts, even during warmup; never clear history automatically. |
+| 1d | User explicitly requests pruning | Run Rules 1-4 unless warmup applies. |
 | 2 | Turn number is 1-5 | Warmup. |
 | 3 | Prompt is a coding request | Run Rule 1, then Rule 2, then Rule 3, then Rule 4. |
 | 4 | No code, file, command, or test involved | Answer normally. Do not write a ledger. |
@@ -39,7 +43,7 @@ Classify the current prompt against the last 2-3 turns before you read anything 
 | SAME TASK | Continues the goal of the last 2 turns: same file, same error, same feature, or refers back ("that fix", "still failing", "also add") | Keep history back to the turn where this task started. Apply Rule 2 to the rest. |
 | SUBTASK | Same goal, new deliverable that the goal requires ("add a test for it", "update its README") | Keep the current task turns and the ledger. Treat earlier tasks as absent. |
 | NEW TASK | Different goal, file, error, or feature; or an explicit switch ("next", "different issue", "moving on", "forget that") | Treat all prior turns as absent, except ledger Constraints and files in `always_keep`. Start a new ledger for the new task. |
-| UNCLEAR | Prompt names no file, error, or goal, and the last 2 turns point at different tasks | Assume the last 2 turns and state the assumption in one line: `Assuming this is about <task>.` Do not ask a question. |
+| UNCLEAR | Prompt names no file, error, or goal, and the last 2 turns point at different tasks | Assume the last 2 turns and state the assumption in one line: `Assuming this is about <task>.` Ask a concise clarification when guessing could cause destructive changes or incorrect results. |
 
 - Do not announce the class. Record the task line in the ledger.
 - On NEW TASK, if the closed task is finished, emit the Rule 4 handoff before you answer the new prompt.
@@ -78,7 +82,7 @@ Write 3-5 internal bullet points before you respond. The ledger is working memor
 
 - Write it before you answer. Do not show it unless the user asks "show the ledger".
 - One bullet = one fact. Write "JWT refresh stored in httpOnly cookie, not localStorage", not "discussed auth".
-- Keep at most 5 bullets. Over the limit, drop superseded decisions and finished next steps. Never drop a constraint or a file of the current task.
+- Keep at most 5 bullets. Over the limit, drop superseded decisions and finished next steps. Never drop a constraint or a file of the current task. If these cannot fit, exceed the bullet cap rather than lose facts.
 - The ledger lives in working memory. Persist it to disk only when `persist_ledger = true` (see Optional: Persist the Ledger).
 - On a new session with a pasted handoff, the handoff becomes the first ledger.
 
@@ -93,7 +97,7 @@ Emit a handoff when a feature boundary is hit. The user can then run `/clear` wi
 | New feature after a finished one | "now add...", "next let's..." after the previous feature closed |
 | New session wanted | "clear history", "start fresh", "new chat" |
 
-- Do not emit a handoff mid-task, during a debug loop, or on turns 1-5.
+- Do not emit an automatic handoff mid-task, during a debug loop, or during warmup. An explicit fresh-session request overrides this restriction.
 - Do not emit a second handoff until the user clears or starts new work.
 - Copy values from the ledger. Do not re-read the chat to write it.
 - Use this exact shape, 5-8 lines, no code blocks:
@@ -105,7 +109,7 @@ Files: <paths touched>
 Decisions: <choices made>
 Next: <next concrete step>
 Constraints: <limits that still hold>
-Run /clear, then paste this handoff into the new session.
+Start a fresh session using your agent's supported command or UI, then paste this handoff.
 ```
 
 - After the handoff, answer the new prompt normally if one came with it.
@@ -125,11 +129,11 @@ Also disable pruning when the request is to compare, rank, audit, or list earlie
 
 Behavior while the override is active:
 
-- Read and use the full history. No task-shift classification, no skipped turns.
+- Read and use the full available history; disclose missing history when it matters. No task-shift classification, no skipped turns.
 - Do not limit the ledger to 5 bullets.
 - Do not emit a handoff.
 - Do not say that pruning is off. Answer the request normally.
-- Resume pruning on the next turn unless the user repeats a bypass phrase.
+- Resume pruning on the next turn for one-turn overrides. Sticky phrases (don't prune, do not prune, ignore pruning, disable chatpruner) remain active until resume pruning or a new session.
 - A bypass phrase beats a trigger phrase in the same message.
 
 ## Optional: Persist the Ledger
