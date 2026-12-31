@@ -23,6 +23,7 @@ import json
 import os
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -43,11 +44,11 @@ def _resolve(path: "str | os.PathLike[str] | None") -> Path:
 def load(path=None) -> dict[str, Any]:
     """Return the ledger as a dict. A missing file returns {}."""
     target = _resolve(path)
-    if not target.exists():
-        return {}
     try:
         raw = target.read_text(encoding="utf-8")
-    except OSError as exc:
+    except FileNotFoundError:
+        return {}
+    except (OSError, UnicodeError) as exc:
         raise LedgerError(f"cannot read {target}: {exc}") from exc
     if not raw.strip():
         return {}
@@ -60,7 +61,7 @@ def load(path=None) -> dict[str, Any]:
     return data
 
 
-def save(data: dict[str, Any], path=None) -> Path:
+def _save(data: dict[str, Any], path=None) -> Path:
     """Write data to the ledger file atomically. Return the file path."""
     if not isinstance(data, dict):
         raise LedgerError("ledger data must be a dict")
@@ -72,29 +73,58 @@ def save(data: dict[str, Any], path=None) -> Path:
         raise LedgerError(f"cannot write {target}: {exc}") from exc
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump(data, fh, indent=2, sort_keys=True, ensure_ascii=False)
+            json.dump(data, fh, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False)
             fh.write("\n")
         os.replace(tmp, target)
-    except OSError as exc:
+    except (OSError, TypeError, ValueError, UnicodeError) as exc:
+        raise LedgerError(f"cannot write {target}: {exc}") from exc
+    finally:
         try:
             os.unlink(tmp)
-        except OSError:
+        except FileNotFoundError:
             pass
-        raise LedgerError(f"cannot write {target}: {exc}") from exc
     return target
+
+
+@contextmanager
+def _locked(path):
+    target = _resolve(path)
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.with_name(target.name + ".lock").open("a+b") as lock:
+            if os.name == "nt":
+                import msvcrt
+                lock.seek(0)
+                if not lock.read(1):
+                    lock.write(b"0")
+                    lock.flush()
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            yield
+    except OSError as exc:
+        raise LedgerError(f"cannot lock {target}: {exc}") from exc
+
+
+def save(data, path=None):
+    with _locked(path):
+        return _save(data, path)
 
 
 def update(key: str, value: Any, path=None) -> dict[str, Any]:
     """Set one key in the ledger, save, and return the full ledger."""
     if not isinstance(key, str) or not key.strip():
         raise LedgerError("key must be a non-empty string")
-    data = load(path)
-    data[key] = value
-    save(data, path)
-    return data
+    with _locked(path):
+        data = load(path)
+        data[key] = value
+        _save(data, path)
+        return data
 
 
-def clear(path=None) -> bool:
+def _clear(path=None) -> bool:
     """Delete the ledger file. Return True if a file was deleted."""
     target = _resolve(path)
     try:
@@ -110,6 +140,13 @@ def clear(path=None) -> bool:
     return True
 
 
+def clear(path=None) -> bool:
+    if not _resolve(path).parent.exists():
+        return False
+    with _locked(path):
+        return _clear(path)
+
+
 def _decode(raw: str) -> Any:
     try:
         return json.loads(raw)
@@ -122,6 +159,9 @@ def main(argv: list[str]) -> int:
         print(__doc__.strip())
         return 2 if not argv else 0
     cmd, rest = argv[0], argv[1:]
+    if cmd in ("show", "clear", "path") and rest:
+        print(f"usage: ledger.py {cmd}", file=sys.stderr)
+        return 2
     try:
         if cmd == "show":
             print(json.dumps(load(), indent=2, sort_keys=True, ensure_ascii=False))
